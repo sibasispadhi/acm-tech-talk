@@ -169,18 +169,10 @@ A: Start conservatively — expected steady-state attempts times 1.5. Then obser
 
 ---
 
-## Q&A answers for expected senior-audience questions
+## One prepared response for networking / control-theory questions
 
-*(These map to the concerns Tracy Mallory raised on the ACM Discourse page and are the sharpest questions you should be ready for.)*
+If someone raises route flapping, BGP dampening, SPF cost metrics, or any other networking or control-theory analogy:
 
-**Q: What if the overload signal itself is broken or lying?**
-A: Real risk. My design assumes the signal is at least loosely trustworthy. If it is actively wrong — a stuck metric, a broken exporter — the gate will make bad decisions. Two mitigations: run the signal through multiple independent sources and take the more conservative reading; and treat prolonged "signal absent" as an implicit overload. **Fail closed, not open.**
+> *"That is a useful historical analogy. My focus today is the same feedback mechanism as it appears in microservices: timeouts trigger retries, retries increase load, and the additional load extends the failure. I am addressing how to constrain that behavior across application clients, infrastructure, and AI-assisted workflows."*
 
-**Q: The admission gate shares fate with the thing it is protecting — isn't that a problem?**
-A: Yes, and this is the sharpest critique of the design. The gate has to live in a separate failure domain from the dependency it is guarding — different process, different node, ideally different region for the durable state. Otherwise you get a BART-style situation where the safety control fails at exactly the wrong moment. I don't think shared-fate is fully solvable; you can only push it down to something you are willing to bet on.
-
-**Q: Who decides which failures are acceptable? The AI can't judge that.**
-A: Right — the AI shouldn't be judging that. The `criticality` field on the workflow context is where the operator encodes it up front. Critical workflows might get a larger budget and be allowed to escalate. Best-effort workflows fail fast to preserve capacity for the critical ones. **The judgment is human, applied at workflow start; the enforcement is deterministic, applied at every hop.**
-
-**Q: Isn't this the same problem the networking community solved with route dampening decades ago?**
-A: Same pathology, different layer. I am not the person to speak to SPF or BGP dampening in depth — there is a much deeper history there than I can claim. What I can speak to is the AI-agent-era version of the pattern: how do you make workflow-level admission travel across service, mesh, and agent-tool boundaries in a modern microservice stack. Happy to defer to folks who lived through the routing era.
+Then return to the subject. Do not chase the analogy.
