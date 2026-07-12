@@ -1,0 +1,19 @@
+[project]
+name = "retry-storm-demo"
+version = "0.1.0"
+description = "Preventing Retry Storms in AI-Assisted Microservices — simulator, metrics, charts."
+requires-python = ">=3.11"
+dependencies = [
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/retry_storm"]
+
+[project.scripts]
+retry-storm = "retry_storm.cli:main"

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>What a retry storm looks like</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #0e1116;
+    --panel: #161b22;
+    --ink: #e6edf3;
+    --muted: #8b949e;
+    --accent: #ff5c5c;
+    --accent-soft: rgba(255,92,92,0.15);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    padding: 32px;
+  }
+  header { max-width: 1100px; margin: 0 auto 24px; }
+  h1 { margin: 0 0 6px; font-size: 28px; }
+  .sub { color: var(--muted); font-size: 14px; }
+  .panel {
+    max-width: 1100px;
+    margin: 0 auto;
+    background: var(--panel);
+    border: 1px solid #30363d;
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .chart-wrap { position: relative; height: 420px; }
+  .controls { display: flex; gap: 12px; margin-top: 20px; align-items: center; }
+  button {
+    background: var(--accent); color: white; border: 0; padding: 10px 18px;
+    border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px;
+  }
+  button:hover { filter: brightness(1.1); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .stat {
+    display: inline-block; margin-left: 16px; color: var(--muted); font-size: 14px;
+  }
+  .stat b { color: var(--accent); font-size: 16px; font-family: ui-monospace, monospace; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    background: var(--accent-soft); color: var(--accent); font-size: 12px;
+    font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="badge">Slide 5 · shape of a storm</div>
+  <h1>What a retry storm looks like</h1>
+  <div class="sub">
+    Bottleneck queue depth at <code>risk_service</code> under
+    <b>independent retries</b>. Latency injected 8s&ndash;24s.
+  </div>
+</header>
+
+<div class="panel">
+  <div class="chart-wrap"><canvas id="stormChart"></canvas></div>
+  <div class="controls">
+    <button id="playBtn">▶ Replay storm</button>
+    <button id="jumpBtn">⏭ Skip to peak</button>
+    <span class="stat">Current depth: <b id="curDepth">0</b></span>
+    <span class="stat">Peak depth: <b id="peakDepth">0</b></span>
+    <span class="stat">Capacity: <b>20 slots</b></span>
+  </div>
+</div>
+
+<script>
+async function loadData() {
+  const res = await fetch("../experiments/results/independent.json");
+  return await res.json();
+}
+
+let chart, samples, animTimer;
+
+function initChart() {
+  const ctx = document.getElementById("stormChart").getContext("2d");
+  chart = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: [],
+      datasets: [{
+        label: "risk_service depth",
+        data: [],
+        borderColor: "#ff5c5c",
+        backgroundColor: "rgba(255,92,92,0.15)",
+        fill: true, tension: 0.25, pointRadius: 0, borderWidth: 2.5,
+      }],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: false,
+      plugins: {
+        legend: { labels: { color: "#e6edf3" } },
+        annotation: {},
+      },
+      scales: {
+        x: {
+          title: { display: true, text: "Time (seconds)", color: "#8b949e" },
+          ticks: { color: "#8b949e", maxTicksLimit: 10 },
+          grid: { color: "rgba(139,148,158,0.15)" },
+        },
+        y: {
+          title: { display: true, text: "In-flight + queued", color: "#8b949e" },
+          ticks: { color: "#8b949e" },
+          grid: { color: "rgba(139,148,158,0.15)" },
+          beginAtZero: true,
+        },
+      },
+    },
+  });
+}
+
+function shadeInjection(cfg) {
+  // Simple approach: draw a red translucent band via chart plugin hook.
+  Chart.register({
+    id: "injectionBand",
+    beforeDraw(chart) {
+      const {ctx, chartArea, scales} = chart;
+      if (!scales.x) return;
+      const xStart = scales.x.getPixelForValue(cfg.injection_start);
+      const xEnd = scales.x.getPixelForValue(cfg.injection_end);
+      ctx.save();
+      ctx.fillStyle = "rgba(255,92,92,0.08)";
+      ctx.fillRect(xStart, chartArea.top, xEnd - xStart, chartArea.bottom - chartArea.top);
+      ctx.restore();
+    },
+  });
+}
+
+function play(fromIdx = 0) {
+  clearInterval(animTimer);
+  document.getElementById("playBtn").disabled = true;
+  const stepsPerTick = 3;   // draws per interval
+  const intervalMs = 20;    // 20ms * 3 samples = ~150 samples/sec displayed
+  let idx = fromIdx;
+  let peak = 0;
+  chart.data.labels = [];
+  chart.data.datasets[0].data = [];
+  animTimer = setInterval(() => {
+    for (let k = 0; k < stepsPerTick && idx < samples.length; k++) {
+      const [t, depth] = samples[idx];
+      chart.data.labels.push(t.toFixed(1));
+      chart.data.datasets[0].data.push(depth);
+      if (depth > peak) peak = depth;
+      idx++;
+    }
+    document.getElementById("curDepth").textContent = chart.data.datasets[0].data.at(-1) ?? 0;
+    document.getElementById("peakDepth").textContent = peak;
+    chart.update("none");
+    if (idx >= samples.length) {
+      clearInterval(animTimer);
+      document.getElementById("playBtn").disabled = false;
+    }
+  }, intervalMs);
+}
+
+function jumpToEnd() {
+  clearInterval(animTimer);
+  document.getElementById("playBtn").disabled = false;
+  chart.data.labels = samples.map(s => s[0].toFixed(1));
+  chart.data.datasets[0].data = samples.map(s => s[1]);
+  const peak = Math.max(...samples.map(s => s[1]));
+  document.getElementById("curDepth").textContent = samples.at(-1)[1];
+  document.getElementById("peakDepth").textContent = peak;
+  chart.update("none");
+}
+
+(async () => {
+  const blob = await loadData();
+  samples = blob.queue_depth.risk_service;
+  shadeInjection(blob.config);
+  initChart();
+  jumpToEnd();  // show full storm on load
+  document.getElementById("playBtn").onclick = () => play(0);
+  document.getElementById("jumpBtn").onclick = jumpToEnd;
+})();
+</script>
+</body>
+</html>

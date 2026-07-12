@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Retry Storm Dashboard — Policy Comparison</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0e1116;
+    --panel: #161b22;
+    --ink: #e6edf3;
+    --muted: #8b949e;
+    --red: #ff5c5c;
+    --orange: #ffa657;
+    --green: #56d364;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--ink); padding: 24px;
+  }
+  header { max-width: 1400px; margin: 0 auto 20px; }
+  h1 { margin: 0 0 6px; font-size: 26px; }
+  .sub { color: var(--muted); font-size: 14px; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    background: rgba(86,211,100,0.15); color: var(--green); font-size: 12px;
+    font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .grid {
+    max-width: 1400px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  }
+  .panel {
+    background: var(--panel); border: 1px solid #30363d;
+    border-radius: 12px; padding: 20px;
+  }
+  .panel h3 { margin: 0 0 12px; font-size: 15px; color: var(--muted); font-weight: 600; }
+  .chart-wrap { position: relative; height: 260px; }
+
+  .summary {
+    max-width: 1400px; margin: 0 auto 16px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  }
+  .card {
+    background: var(--panel); border: 1px solid #30363d;
+    border-radius: 12px; padding: 20px; border-left: 4px solid;
+  }
+  .card.independent { border-left-color: var(--red); }
+  .card.backoff     { border-left-color: var(--orange); }
+  .card.shared      { border-left-color: var(--green); }
+  .card h2 { margin: 0 0 12px; font-size: 16px; }
+  .metric { display: flex; justify-content: space-between; margin: 6px 0; font-size: 14px; }
+  .metric .k { color: var(--muted); }
+  .metric .v { font-family: ui-monospace, monospace; font-weight: 600; }
+  .win .v { color: var(--green); }
+  .lose .v { color: var(--red); }
+</style>
+</head>
+<body>
+<header>
+  <div class="badge">Slide 16 · results</div>
+  <h1>Retry storm: policy comparison</h1>
+  <div class="sub">
+    Same workload, same failure injection. Only the retry policy differs.
+    Latency injected 8s&ndash;24s.
+  </div>
+</header>
+
+<div class="summary" id="summary"></div>
+
+<div class="grid">
+  <div class="panel"><h3>Bottleneck queue depth over time</h3>
+    <div class="chart-wrap"><canvas id="depthChart"></canvas></div></div>
+  <div class="panel"><h3>Retry amplification over time (attempts / root)</h3>
+    <div class="chart-wrap"><canvas id="ampChart"></canvas></div></div>
+  <div class="panel"><h3>SLO goodput vs raw completion</h3>
+    <div class="chart-wrap"><canvas id="goodputChart"></canvas></div></div>
+  <div class="panel"><h3>p99 latency &amp; expired workflows</h3>
+    <div class="chart-wrap"><canvas id="latencyChart"></canvas></div></div>
+</div>
+
+<script>
+const POLICIES = ["independent", "backoff", "shared_budget"];
+const LABEL = {
+  independent:  "Independent",
+  backoff:      "Backoff+jitter",
+  shared_budget:"Shared budget"
+};
+const COLOR = { independent: "#ff5c5c", backoff: "#ffa657", shared_budget: "#56d364" };
+
+async function loadAll() {
+  const out = {};
+  for (const p of POLICIES) {
+    const r = await fetch(`../experiments/results/${p}.json`);
+    out[p] = await r.json();
+  }
+  return out;
+}
+
+function xyFromBuckets(attempts, roots) {
+  const keys = Object.keys(attempts).map(Number).sort((a,b)=>a-b);
+  return keys.map(k => ({
+    x: k,
+    y: (attempts[k] || 0) / ((roots[String(k)] ?? roots[k]) || 1),
+  }));
+}
+
+function injectionBand(cfg) {
+  return {
+    id: "injBand" + Math.random(),
+    beforeDraw(chart) {
+      const {ctx, chartArea, scales} = chart;
+      if (!scales.x || !cfg) return;
+      const xs = scales.x.getPixelForValue(cfg.injection_start);
+      const xe = scales.x.getPixelForValue(cfg.injection_end);
+      ctx.save();
+      ctx.fillStyle = "rgba(255,92,92,0.08)";
+      ctx.fillRect(xs, chartArea.top, xe - xs, chartArea.bottom - chartArea.top);
+      ctx.restore();
+    },
+  };
+}
+
+const commonOpts = (yLabel) => ({
+  responsive: true, maintainAspectRatio: false, animation: false,
+  parsing: false,
+  plugins: { legend: { labels: { color: "#e6edf3", boxWidth: 12 } } },
+  scales: {
+    x: { type: "linear", title: { display: true, text: "Time (s)", color: "#8b949e" },
+         ticks: { color: "#8b949e" }, grid: { color: "rgba(139,148,158,0.15)" } },
+    y: { title: { display: true, text: yLabel, color: "#8b949e" },
+         ticks: { color: "#8b949e" }, grid: { color: "rgba(139,148,158,0.15)" },
+         beginAtZero: true },
+  },
+});
+
+function timeSeriesChart(canvasId, datasets, yLabel, cfg) {
+  return new Chart(document.getElementById(canvasId), {
+    type: "line", data: { datasets },
+    options: commonOpts(yLabel),
+    plugins: [injectionBand(cfg)],
+  });
+}
+
+function barChart(canvasId, labels, datasets, yLabel) {
+  return new Chart(document.getElementById(canvasId), {
+    type: "bar", data: { labels, datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false,
+      plugins: { legend: { labels: { color: "#e6edf3" } } },
+      scales: {
+        x: { ticks: { color: "#e6edf3" }, grid: { display: false } },
+        y: { ticks: { color: "#8b949e" }, grid: { color: "rgba(139,148,158,0.15)" },
+             beginAtZero: true, title: { display: true, text: yLabel, color: "#8b949e" } },
+      },
+    },
+  });
+}
+
+function renderSummary(data) {
+  const el = document.getElementById("summary");
+  el.innerHTML = "";
+  const short = { independent: "independent", backoff: "backoff", shared_budget: "shared" };
+  for (const p of POLICIES) {
+    const s = data[p].summary;
+    const isWin = p === "shared_budget";
+    el.insertAdjacentHTML("beforeend", `
+      <div class="card ${short[p]}">
+        <h2>${LABEL[p]}</h2>
+        <div class="metric ${isWin ? 'win' : 'lose'}"><span class="k">SLO goodput (&lt;1.5s)</span>
+          <span class="v">${(s.slo_goodput*100).toFixed(1)}%</span></div>
+        <div class="metric ${isWin ? 'win' : 'lose'}"><span class="k">p99 latency</span>
+          <span class="v">${(s.p99_latency_seconds*1000).toFixed(0)} ms</span></div>
+        <div class="metric ${isWin ? 'win' : 'lose'}"><span class="k">Expired workflows</span>
+          <span class="v">${s.expired}</span></div>
+        <div class="metric"><span class="k">Retry amplification</span>
+          <span class="v">${s.retry_amplification.toFixed(2)}×</span></div>
+        <div class="metric"><span class="k">Total attempts</span>
+          <span class="v">${s.total_attempts.toLocaleString()}</span></div>
+      </div>
+    `);
+  }
+}
+
+(async () => {
+  const data = await loadAll();
+  const cfg = data.independent.config;
+
+  renderSummary(data);
+
+  // Depth chart
+  timeSeriesChart("depthChart",
+    POLICIES.map(p => ({
+      label: LABEL[p],
+      borderColor: COLOR[p],
+      backgroundColor: COLOR[p],
+      data: data[p].queue_depth.risk_service.map(([t,d]) => ({x:t, y:d})),
+      borderWidth: 2, pointRadius: 0, tension: 0.2,
+    })),
+    "Depth at risk_service", cfg);
+
+  // Amplification chart
+  timeSeriesChart("ampChart",
+    POLICIES.map(p => ({
+      label: LABEL[p],
+      borderColor: COLOR[p],
+      backgroundColor: COLOR[p],
+      data: xyFromBuckets(data[p].attempts_by_bucket, data[p].roots_by_bucket),
+      borderWidth: 2, pointRadius: 0, tension: 0.2,
+    })),
+    "Attempts / root request", cfg);
+
+  // Goodput bar chart
+  barChart("goodputChart",
+    POLICIES.map(p => LABEL[p]),
+    [
+      { label: "Completions (any latency)", backgroundColor: "#8b949e",
+        data: POLICIES.map(p => (data[p].summary.completion_rate*100).toFixed(1)) },
+      { label: "SLO goodput (<1.5s)", backgroundColor: POLICIES.map(p => COLOR[p]),
+        data: POLICIES.map(p => (data[p].summary.slo_goodput*100).toFixed(1)) },
+    ], "Percent of root requests");
+
+  // Latency + expired bar
+  new Chart(document.getElementById("latencyChart"), {
+    type: "bar",
+    data: {
+      labels: POLICIES.map(p => LABEL[p]),
+      datasets: [
+        { label: "p99 latency (ms)", yAxisID: "y1",
+          backgroundColor: POLICIES.map(p => COLOR[p]),
+          data: POLICIES.map(p => Math.round(data[p].summary.p99_latency_seconds*1000)) },
+        { label: "Expired workflows", yAxisID: "y2",
+          backgroundColor: POLICIES.map(p => COLOR[p] + "77"),
+          data: POLICIES.map(p => data[p].summary.expired) },
+      ],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false,
+      plugins: { legend: { labels: { color: "#e6edf3" } } },
+      scales: {
+        x: { ticks: { color: "#e6edf3" }, grid: { display: false } },
+        y1: { position: "left", ticks: { color: "#8b949e" },
+              grid: { color: "rgba(139,148,158,0.15)" }, beginAtZero: true,
+              title: { display: true, text: "p99 latency (ms)", color: "#8b949e" } },
+        y2: { position: "right", ticks: { color: "#8b949e" },
+              grid: { display: false }, beginAtZero: true,
+              title: { display: true, text: "expired workflows", color: "#8b949e" } },
+      },
+    },
+  });
+})();
+</script>
+</body>
+</html>
