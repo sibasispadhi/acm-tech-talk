@@ -327,20 +327,21 @@ Timing: 90s.
 
 ---
 
-## Retry amplification over time
+## Where the storm actually hits
 
-![w:880](../charts/output/amplification_over_time.png)
+![w:880](../charts/output/queue_depth_comparison.png)
 
 <div class="small center">
-Attempts per root request, bucketed by 500 ms. Baseline ~3× (three hops/workflow).
+Bottleneck depth (<code>risk_service</code>). Independent (red) and backoff (orange)
+climb to ~220. Shared budget (green) plateaus at ~50 and holds.
 </div>
 
 <!--
-Slide 14. Point out: raw amplification is a similar 3× for all policies here —
-because the deadline caps how much any workflow can spin. The interesting story
-is where those attempts go: independent piles them into the bottleneck queue,
-shared budget refuses them at admission. Set up slide 15 (goodput) as the reveal.
-Timing: 90s.
+Slide 14. THE money chart. Point at all three lines simultaneously:
+"Same workload. Same failure injection. Same code path. Only the retry policy differs."
+Then point at green: "This is what bounded action looks like. Nothing else is different."
+Backoff+jitter is basically identical to independent here — that's the counter-intuitive punch.
+Timing: 2 min.
 -->
 
 ---
