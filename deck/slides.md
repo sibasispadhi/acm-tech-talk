@@ -1,75 +1,16 @@
 ---
 marp: true
-theme: default
+theme: acm
 paginate: true
 size: 16:9
-header: '![height:36px](assets/acm-logo.svg) &nbsp;&nbsp;ACM TechTalks &nbsp;·&nbsp; July 16, 2025'
+header: '![](assets/acm-logo.svg) &nbsp;&nbsp;ACM TechTalks &nbsp;·&nbsp; July 16, 2025'
 footer: 'Sibasis Padhi &nbsp;·&nbsp; Walmart Global Tech'
-style: |
-  :root {
-    --wm-blue: #0071dc;
-    --wm-yellow: #ffc220;
-    --acm-blue: #0033a0;
-    --ink: #1a1a1a;
-    --muted: #5f6368;
-    --red: #c62828;
-    --green: #2e7d32;
-  }
-  section {
-    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
-    color: var(--ink);
-    padding: 44px 60px 32px;
-    font-size: 20px;
-    line-height: 1.45;
-  }
-  section > h1:first-child,
-  section > h2:first-child { margin-top: 0 !important; }
-  h1 { color: var(--acm-blue); font-size: 30px; margin-bottom: 8px; margin-top: 0; }
-  h2 { color: var(--acm-blue); font-size: 24px;
-       border-bottom: 2px solid var(--wm-yellow); padding-bottom: 4px;
-       margin-bottom: 14px; margin-top: 0; }
-  h3 { color: var(--acm-blue); font-size: 20px; margin: 8px 0 4px; }
-  p, li { font-size: 18px; margin: 4px 0; }
-  strong { color: var(--acm-blue); }
-  code { background: #f4f6f8; padding: 1px 5px; border-radius: 3px; font-size: 0.88em; }
-  pre { background: #0e1116; color: #e6edf3; padding: 12px 14px; border-radius: 6px;
-        font-size: 14px; line-height: 1.35; overflow-x: auto; }
-  blockquote { border-left: 3px solid var(--wm-yellow); color: var(--muted);
-               font-style: italic; font-size: 18px; margin: 8px 0; padding-left: 12px; }
-  table { border-collapse: collapse; margin: 10px auto; font-size: 15px; }
-  th { background: var(--acm-blue); color: white; padding: 6px 12px; font-weight: 600; }
-  th strong, th b { color: white; }        /* keep bolded header text readable */
-  td { padding: 6px 12px; border-bottom: 1px solid #e0e0e0; }
-  .callout {
-    background: #fff8dc; border-left: 4px solid var(--wm-yellow);
-    padding: 10px 14px; margin: 10px 0; border-radius: 3px; font-size: 17px;
-  }
-  .win  { color: var(--green); font-weight: 700; }
-  .lose { color: var(--red); font-weight: 700; }
-  .center { text-align: center; }
-  .small { font-size: 13px; color: var(--muted); }
-  header, footer {
-    color: var(--muted); font-size: 12px;
-  }
-  header img { vertical-align: middle; }
-  section::after { color: var(--muted); font-size: 12px; }  /* page number */
 ---
 
 <!-- _paginate: false -->
-<!-- _header: '' -->
-<!-- _footer: '' -->
 <!-- _class: title -->
 
-<style scoped>
-  section.title { text-align: center; padding-top: 90px; }
-  section.title img { margin-bottom: 32px; }
-  section.title h1 { font-size: 42px; margin: 0 0 12px; }
-  section.title h3 { font-size: 22px; color: var(--muted); font-weight: 400; margin: 0 0 60px; }
-  section.title .who { font-size: 20px; margin-top: 40px; }
-  section.title .meta { font-size: 15px; color: var(--muted); margin-top: 8px; }
-</style>
-
-![height:80px](assets/acm-logo.svg)
+![](assets/acm-logo.svg)
 
 # Preventing Retry Storms in AI-Assisted Microservices
 
@@ -165,7 +106,7 @@ Timing: 2 min.
 
 ## Shape of a storm
 
-![w:1000](../charts/output/storm_shape.png)
+![w:880](../charts/output/storm_shape.png)
 
 <div class="small center">
 Bottleneck queue depth (<code>risk_service</code>) under independent retries.
@@ -375,7 +316,7 @@ Timing: 90s.
 **Metrics:** amplification, p99 latency, **SLO goodput**, expired workflows, stabilization.
 
 <div class="small">
-Full simulator + charts + dashboards: <b>github.com/&lt;you&gt;/retry-storm-demo</b>
+Full simulator + charts + dashboards: <b>Repo link posted in the ACM Discourse discussion for this talk.</b>
 </div>
 
 <!--
@@ -388,17 +329,17 @@ Timing: 90s.
 
 ## Retry amplification over time
 
-![w:1000](../charts/output/amplification_over_time.png)
+![w:880](../charts/output/amplification_over_time.png)
 
 <div class="small center">
-Attempts per root request, bucketed by 500 ms.
-Independent (red) and backoff (orange) climb together during injection.
-Shared budget (green) stays bounded.
+Attempts per root request, bucketed by 500 ms. Baseline ~3× (three hops/workflow).
 </div>
 
 <!--
-Slide 14. Point out: backoff spreads pain across time but doesn't reduce total pain.
-Only shared budget bounds the effective load.
+Slide 14. Point out: raw amplification is a similar 3× for all policies here —
+because the deadline caps how much any workflow can spin. The interesting story
+is where those attempts go: independent piles them into the bottleneck queue,
+shared budget refuses them at admission. Set up slide 15 (goodput) as the reveal.
 Timing: 90s.
 -->
 
@@ -498,7 +439,7 @@ Timing: 90s.
 <br>
 
 <div class="small center">
-Simulator, charts, dashboards, deck: <b>github.com/&lt;you&gt;/retry-storm-demo</b>
+Simulator, charts, dashboards, deck: <b>Repo link on the ACM Discourse page</b>
 <br>
 Questions? Discourse discussion continues at learning.acm.org.
 </div>
