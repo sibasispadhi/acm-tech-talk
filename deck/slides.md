@@ -3,14 +3,14 @@ marp: true
 theme: acm
 paginate: true
 size: 16:9
-header: '![](assets/acm-logo.svg) &nbsp;&nbsp;ACM TechTalks &nbsp;·&nbsp; July 16, 2025'
+header: '![](assets/acm-techtalks.png) &nbsp;&nbsp;July 16, 2025'
 footer: 'Sibasis Padhi &nbsp;·&nbsp; Walmart Global Tech'
 ---
 
 <!-- _paginate: false -->
 <!-- _class: title -->
 
-![](assets/acm-logo.svg)
+![](assets/acm-techtalks.png)
 
 # Preventing Retry Storms in AI-Assisted Microservices
 
