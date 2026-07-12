@@ -43,9 +43,17 @@ The problem is not one retry. The problem is <b>independent retry decisions
 at every layer</b> against the same degraded dependency.
 </div>
 
+<div class="small">
+Feedback-driven overload is not a new problem class — control theorists, networking
+people, and SRE veterans have fought it for decades. What I am bringing today is a
+specific pattern for the AI-agent era: how to make <b>workflow-level admission travel
+with the request</b>. I will flag what this pattern does <i>not</i> solve at the end.
+</div>
+
 <!--
 This is slide 2 + 3 folded together. Buy back 60 seconds for the demo later.
 Define "retry storm" verbally: uncontrolled repeated work against a degraded dependency.
+Expectation-setting paragraph: acknowledges history without claiming novelty.
 Timing: 2 min.
 -->
 
@@ -398,8 +406,9 @@ Timing: 3 min.
 -  Bad capacity planning (μ is too small in the first place)
 -  Incorrect timeout values (per-hop timeout > workflow deadline)
 -  Non-idempotent operations (retries create duplicate state)
--  Missing overload signals (the gate needs `overload_signal` from telemetry)
+-  Missing <b>or broken</b> overload signals (a stuck metric will mislead the gate)
 -  Poorly scoped agent authority (agent invents new call graphs the gate never saw)
+-  <b>Gate sharing failure domain with the guarded dependency</b> (run the gate in a separate process / node / region)
 
 <div class="callout">
 Shared budget + deadline is a <b>control-plane fix</b>.
@@ -427,6 +436,10 @@ Timing: 90s.
 
 <div class="callout center">
 <b>Reliable autonomy requires bounded action.</b>
+</div>
+
+<div class="small center">
+We are not going to eliminate failure. We are going to <b>fail less, and fail predictably.</b>
 </div>
 
 <br>
