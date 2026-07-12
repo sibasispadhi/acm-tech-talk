@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Slide 12 diagram: WorkflowContext propagation through enforcement layers.
+  Style matches the ACM deck (ACM blue + Walmart yellow accent).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 380"
+     font-family="-apple-system, Segoe UI, Roboto, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0033a0"/>
+    </marker>
+    <linearGradient id="ctxGrad" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0"   stop-color="#fff8dc"/>
+      <stop offset="0.5" stop-color="#ffe98a"/>
+      <stop offset="1"   stop-color="#ffc220"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ctx envelope banner across the top   -->
+  <rect x="40" y="20" width="1020" height="46" rx="8" fill="url(#ctxGrad)"
+        stroke="#c99a00" stroke-width="1"/>
+  <text x="60" y="49" font-size="16" font-weight="700" fill="#1a1a1a">
+    WorkflowContext { workflow_id, budget_remaining, absolute_deadline, criticality }
+  </text>
+  <text x="1040" y="49" font-size="12" text-anchor="end" fill="#5f6368">
+    propagates as request headers on every hop
+  </text>
+
+  <!-- five hop boxes   -->
+  <g font-size="14" text-anchor="middle">
+    <!-- Gateway / Mesh -->
+    <g>
+      <rect x="40"  y="140" width="180" height="90" rx="10"
+            fill="white" stroke="#0033a0" stroke-width="2"/>
+      <text x="130" y="168" font-weight="700" fill="#0033a0">Gateway / Mesh</text>
+      <text x="130" y="192" fill="#5f6368">reject if attempt</text>
+      <text x="130" y="209" fill="#5f6368">exceeds budget</text>
+    </g>
+    <!-- Workflow Engine -->
+    <g>
+      <rect x="240" y="140" width="180" height="90" rx="10"
+            fill="white" stroke="#0033a0" stroke-width="2"/>
+      <text x="330" y="168" font-weight="700" fill="#0033a0">Workflow Engine</text>
+      <text x="330" y="192" fill="#5f6368">compute initial</text>
+      <text x="330" y="209" fill="#5f6368">budget + deadline</text>
+    </g>
+    <!-- Agent Tool Wrapper -->
+    <g>
+      <rect x="440" y="140" width="180" height="90" rx="10"
+            fill="#eaf0ff" stroke="#0033a0" stroke-width="2.5"/>
+      <text x="530" y="168" font-weight="700" fill="#0033a0">Agent Tool Wrapper</text>
+      <text x="530" y="192" fill="#5f6368">same admission check</text>
+      <text x="530" y="209" fill="#5f6368">as any other client</text>
+    </g>
+    <!-- Client Library -->
+    <g>
+      <rect x="640" y="140" width="180" height="90" rx="10"
+            fill="white" stroke="#0033a0" stroke-width="2"/>
+      <text x="730" y="168" font-weight="700" fill="#0033a0">Client Library</text>
+      <text x="730" y="192" fill="#5f6368">decrement budget</text>
+      <text x="730" y="209" fill="#5f6368">on each attempt</text>
+    </g>
+    <!-- Telemetry -->
+    <g>
+      <rect x="840" y="140" width="180" height="90" rx="10"
+            fill="white" stroke="#0033a0" stroke-width="2"/>
+      <text x="930" y="168" font-weight="700" fill="#0033a0">Telemetry</text>
+      <text x="930" y="192" fill="#5f6368">expose</text>
+      <text x="930" y="209" fill="#5f6368">overload_signal</text>
+    </g>
+  </g>
+
+  <!-- flow arrows between boxes   -->
+  <g stroke="#0033a0" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <line x1="220" y1="185" x2="240" y2="185"/>
+    <line x1="420" y1="185" x2="440" y2="185"/>
+    <line x1="620" y1="185" x2="640" y2="185"/>
+    <line x1="820" y1="185" x2="840" y2="185"/>
+  </g>
+
+  <!-- context descent arrows from banner   -->
+  <g stroke="#c99a00" stroke-width="1.5" stroke-dasharray="4 4" fill="none">
+    <line x1="130" y1="66"  x2="130" y2="138"/>
+    <line x1="330" y1="66"  x2="330" y2="138"/>
+    <line x1="530" y1="66"  x2="530" y2="138"/>
+    <line x1="730" y1="66"  x2="730" y2="138"/>
+    <line x1="930" y1="66"  x2="930" y2="138"/>
+  </g>
+
+  <!-- annotation callouts under each box   -->
+  <g font-size="12" text-anchor="middle" fill="#1a1a1a">
+    <text x="130" y="256" font-family="ui-monospace, SF Mono, Menlo, monospace">
+      budget=N, deadline=T
+    </text>
+    <text x="330" y="256" font-family="ui-monospace, SF Mono, Menlo, monospace">
+      budget=N-1
+    </text>
+    <text x="530" y="256" font-family="ui-monospace, SF Mono, Menlo, monospace" fill="#c62828" font-weight="700">
+      budget=N-2  (agent retry)
+    </text>
+    <text x="730" y="256" font-family="ui-monospace, SF Mono, Menlo, monospace">
+      budget=N-3
+    </text>
+    <text x="930" y="256" font-family="ui-monospace, SF Mono, Menlo, monospace">
+      feeds overload_signal
+    </text>
+  </g>
+
+  <!-- key insight banner at bottom   -->
+  <rect x="40" y="300" width="1020" height="56" rx="8"
+        fill="#eaf0ff" stroke="#0033a0" stroke-width="1"/>
+  <text x="550" y="325" font-size="15" text-anchor="middle" fill="#1a1a1a">
+    Same context. Same admission rule. Every layer respects the workflow-level budget and deadline.
+  </text>
+  <text x="550" y="346" font-size="13" text-anchor="middle" fill="#0033a0" font-weight="700">
+    Do NOT put admission logic in the LLM. Put it in the tool wrapper.
+  </text>
+</svg>

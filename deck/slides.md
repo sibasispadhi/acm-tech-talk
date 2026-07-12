@@ -278,22 +278,14 @@ Timing: 2.5 min.
 
 ## Where enforcement lives
 
-**The budget must travel with the request context.** Enforcement points:
-
-| Component | Enforcement responsibility |
-|-----------|----------------------------|
-| **Gateway / service mesh** | Reject retries that would exceed workflow budget |
-| **Client library** | Decrement budget on each attempt |
-| **Workflow engine** | Compute initial budget + deadline from SLO |
-| **Agent tool wrapper** | Same admission check as any other client |
-| **Telemetry** | Expose `overload_signal` per dependency |
-
-<div class="callout">
-Do <b>not</b> put admission logic in the LLM. Put it in the tool wrapper.
-</div>
+![w:1000](assets/enforcement-flow.svg)
 
 <!--
 Slide 12. Practical implementation guidance.
+Trace the context left-to-right with a laser pointer:
+"Gateway sets the budget. Workflow engine sizes it. Agent tool wrapper checks it
+BEFORE calling out. Client library decrements it. Telemetry feeds the overload signal."
+End on: "Do not put admission logic in the LLM. Put it in the tool wrapper."
 Timing: 90s.
 -->
 
