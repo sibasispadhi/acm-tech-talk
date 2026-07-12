@@ -1,0 +1,16 @@
+<!--
+  Placeholder ACM wordmark. Swap this file with the official ACM logo asset
+  (SVG or PNG) when available — the deck's header refers to the filename,
+  not the contents.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 80" width="200" height="80">
+  <rect x="0" y="0" width="200" height="80" fill="none"/>
+  <text x="100" y="52"
+        font-family="Helvetica Neue, Arial Black, sans-serif"
+        font-size="52" font-weight="900" letter-spacing="4"
+        text-anchor="middle" fill="#0033a0">ACM</text>
+  <text x="100" y="70"
+        font-family="Helvetica Neue, Arial, sans-serif"
+        font-size="9" font-weight="600" letter-spacing="2"
+        text-anchor="middle" fill="#5f6368">TECH TALKS</text>
+</svg>
