@@ -39,6 +39,15 @@ plt.rcParams.update({
     "savefig.bbox": "tight",
 })
 
+# Legends placed below the chart so they never obscure the data.
+LEGEND_KW = dict(
+    loc="upper center",
+    bbox_to_anchor=(0.5, -0.15),
+    ncol=3,
+    frameon=False,
+    fontsize=11,
+)
+
 
 def _load_all() -> dict[str, dict]:
     data = {}
@@ -82,7 +91,7 @@ def chart_amplification_over_time(data: dict) -> None:
     ax.set_title("Retry amplification over time")
     ax.set_ylim(bottom=0)
     _shade_injection(ax, cfg)
-    ax.legend(loc="upper right")
+    ax.legend(**LEGEND_KW)
     out = OUT / "amplification_over_time.png"
     fig.savefig(out)
     plt.close(fig)
@@ -104,7 +113,7 @@ def chart_queue_depth_storm(data: dict) -> None:
     ax.set_title("What a retry storm looks like  (independent retries)")
     ax.set_ylim(bottom=0)
     _shade_injection(ax, blob["config"])
-    ax.legend(loc="upper right")
+    ax.legend(**{**LEGEND_KW, "ncol": 1})
     out = OUT / "storm_shape.png"
     fig.savefig(out)
     plt.close(fig)
@@ -124,7 +133,7 @@ def chart_queue_depth_comparison(data: dict) -> None:
     ax.set_title("Bottleneck depth: policy comparison")
     ax.set_ylim(bottom=0)
     _shade_injection(ax, cfg)
-    ax.legend(loc="upper right")
+    ax.legend(**LEGEND_KW)
     out = OUT / "queue_depth_comparison.png"
     fig.savefig(out)
     plt.close(fig)

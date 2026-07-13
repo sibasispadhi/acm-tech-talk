@@ -4,7 +4,7 @@ theme: acm
 paginate: true
 size: 16:9
 header: '![](assets/acm-techtalks.png) &nbsp;&nbsp;July 16, 2025'
-footer: 'Sibasis Padhi &nbsp;·&nbsp; Walmart Global Tech'
+footer: 'Sibasis Padhi'
 ---
 
 <!-- _paginate: false -->
@@ -16,7 +16,7 @@ footer: 'Sibasis Padhi &nbsp;·&nbsp; Walmart Global Tech'
 
 ### End-to-end retry control for stable distributed systems
 
-<div class="who"><b>Sibasis Padhi</b> &nbsp;·&nbsp; Staff Software Engineer, Walmart Global Tech</div>
+<div class="who"><b>Sibasis Padhi</b> &nbsp;·&nbsp; Staff Software Engineer</div>
 <div class="meta">ACM TechTalks &nbsp;·&nbsp; July 16, 2025 &nbsp;·&nbsp; Moderated by Anusha Nerella</div>
 
 <!--
