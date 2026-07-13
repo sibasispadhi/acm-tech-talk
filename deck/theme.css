@@ -140,6 +140,41 @@ section.title img {
   box-shadow: 0 4px 20px rgba(0,0,0,0.12);
 }
 
+/* ---- intro slide (opt-in via <!-- _class: intro -->) ------------------- */
+section.intro { padding-top: 90px; }
+section.intro h2 {
+  border: 0; padding: 0; font-size: 34px;
+  color: var(--acm-blue); margin: 0 0 4px;
+}
+section.intro .intro-grid {
+  display: flex; gap: 40px; align-items: center;
+}
+section.intro .intro-photo { flex: 0 0 240px; }
+section.intro .intro-photo img {
+  width: 240px; height: 240px; object-fit: cover;
+  border-radius: 50%;
+  border: 4px solid var(--acm-blue);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  max-height: none;
+}
+section.intro .intro-text { flex: 1; }
+section.intro .intro-text p { font-size: 20px; margin: 4px 0; }
+section.intro .intro-text ul { padding-left: 22px; margin: 12px 0; }
+section.intro .intro-text li { font-size: 19px; margin: 6px 0; }
+section.intro .intro-badges {
+  margin: 10px 0 4px; display: flex; gap: 8px; flex-wrap: wrap;
+}
+section.intro .badge {
+  background: var(--acm-blue); color: white;
+  padding: 4px 12px; border-radius: 14px;
+  font-size: 14px; font-weight: 600;
+}
+section.intro .intro-contact {
+  margin-top: 16px; font-size: 18px; color: var(--muted);
+  border-top: 1px solid #e0e0e0; padding-top: 10px;
+}
+section.intro .intro-contact b { color: var(--acm-blue); }
+
 /* ---- big-quote slide (opt-in via <!-- _class: quote -->) ---------------- */
 section.quote {
   text-align: center;

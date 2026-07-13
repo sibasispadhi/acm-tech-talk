@@ -29,6 +29,43 @@ Timing: 60s.
 
 ---
 
+<!-- _class: intro -->
+
+<div class="intro-grid">
+  <div class="intro-photo">
+    <img src="assets/sibasis-headshot.jpg" alt="Sibasis Padhi">
+  </div>
+  <div class="intro-text">
+
+## Sibasis Padhi
+
+**Staff Software Engineer**
+
+<div class="intro-badges">
+  <span class="badge">Forbes Tech Council</span>
+  <span class="badge">IEEE Speaker</span>
+  <span class="badge">18+ yrs distributed systems</span>
+</div>
+
+-   Forbes Tech Council — Troubleshooting &amp; Debugging Group Leader
+-   IEEE Cloud Summit · IEEE Ozark Section · ACM TechTalks
+-   Cloud performance · Distributed systems · Agentic AI governance
+
+<div class="intro-contact">
+   &nbsp;<b>linkedin.com/in/sibasis-padhi</b>
+</div>
+
+  </div>
+</div>
+
+<!--
+Slide 1b: Speaker intro. 30 SECONDS MAX. Do not dwell.
+Mention Forbes and IEEE only to establish credibility on reliability / distributed systems.
+End with: "But enough about me — let's get into the problem."
+-->
+
+---
+
 ## The claim
 
 > Retries recover transient failures.
