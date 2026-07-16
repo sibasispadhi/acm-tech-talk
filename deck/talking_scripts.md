@@ -584,7 +584,7 @@ That's the story. Slide 14 sets up the experiment. Slide 15 shows the video's pe
 >
 > [Point at the yellow SLO primer at the bottom.] One definition before we look at charts — **SLO goodput**. That's completions inside the 1.5-second SLO. Not raw completion rate. A request that finishes at 4.4 seconds is technically complete — but the user has already closed the app. Watch this metric. It's the one where the policies actually diverge.
 >
-> All the code is public. Repo link is on the ACM Discourse page. You can rerun everything I'm about to show you."
+> All the code is public. Repo is at github dot com slash sibasispadhi slash acm dash tech dash talk. You can rerun everything I'm about to show you."
 
 ### Watch-outs
 - **Do NOT show any numbers on this slide.** Numbers come in slides 15–17. This slide is *setup*. If you leak the answer here, you kill the reveal.

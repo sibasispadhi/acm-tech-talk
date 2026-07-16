@@ -802,7 +802,7 @@ Timing: 90s.
 <div class="final-connect">
   <b>Ask me anything</b> — Q&amp;A starts now &nbsp;·&nbsp; find me after the session
   <br>
-  Repo, simulator, dashboards, deck: <b>ACM Discourse page for this talk</b> &nbsp;·&nbsp; learning.acm.org
+  Repo, simulator, dashboards, deck: <b>github.com/sibasispadhi/acm-tech-talk</b> &nbsp;·&nbsp; learning.acm.org
 </div>
 
 <!--
@@ -828,7 +828,7 @@ Timing: 90s + Q&A.
   </div>
 
   <div class="thank-you-connect">
-    <div class="ty-connect-item"><b>Repo, simulator, dashboards, deck</b><br>ACM Discourse page for this talk</div>
+    <div class="ty-connect-item"><b>Repo, simulator, dashboards, deck</b><br>github.com/sibasispadhi/acm-tech-talk</div>
     <div class="ty-connect-item"><b>Continue the discussion</b><br>learning.acm.org</div>
     <div class="ty-connect-item"><b>Find me on</b><br>LinkedIn &nbsp;·&nbsp; ACM Community</div>
   </div>
