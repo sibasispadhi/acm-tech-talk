@@ -672,127 +672,111 @@ A pizza delivery place that delivers 100% of pizzas has 100% completion. If half
 
 ## Slide 17 · Results summary
 
-### What this slide is really about
-Land the plane. Full numeric proof, condensed into one table.
+**Job:** Drop the receipts. The numeric proof for everything you've claimed.
 
-### The concept, unpacked
-Every metric that matters, side by side:
-- Amplification: **-7%** — not the headline
-- p99 latency: **-43%** — huge
-- SLO goodput: **+21 percentage points** — the headline
-- Expired workflows: **-95%** — dramatic
-- Bottleneck peak depth: **-77%** — visually obvious in the chart
+**Remember one thing:** *Same number of retries. Different where they land.*
 
-### What to say (natural)
-> "OK, here's the whole story in one table.
+**Say (verbatim):**
+> "Same workload. Same failure injection. Only the retry policy changed.
 >
-> Amplification: only a modest drop, from 3.07 to 2.87 — this is not the story. The story is what those retries buy you.
+> p99 latency: down 43 percent. 4.4 seconds to 2.5.
 >
-> P99 latency: forty-three percent lower. Four point four seconds down to two and a half.
+> SLO goodput: up 21 percentage points. This is the headline.
 >
-> SLO goodput: twenty-one percentage points higher. This is the headline.
+> Expired workflows: down 95 percent. 146 to 8.
 >
-> Expired workflows — the ones that blew their deadline — down ninety-five percent. From 146 to 8.
+> Bottleneck queue depth: down 77 percent — that's the chart on the right.
 >
-> Bottleneck peak depth: seventy-seven percent lower. That's the chart on the right, in miniature. Red and orange grow linearly. Green plateaus.
+> [Point at the yellow strip.] Here's the counter-intuitive part: raw amplification barely moved. 3.07 to 2.87. **Same retries. Different where they land.** Shared budget refuses the retries that would hit the overloaded bottleneck. They never make the call. That's the mechanism.
 >
-> [Point at the yellow insight strip below the table.] Now here's the counter-intuitive part: raw amplification barely moved. 3.07 to 2.87 — essentially the same number of retry attempts. But peak queue depth dropped seventy-seven percent. **Same retries. Different where they land.** Shared budget refuses the retries that would hit the overloaded bottleneck — they never make the call. That's the mechanism.
->
-> [If demoing live: switch to full_dashboard.html.]
->
-> These are reproducible numbers. Reset the random seed, run it again, get the same story."
+> Reproducible. Reset the seed, get the same story."
 
-### Watch-outs
-- Amplification is a distraction. Do not dwell on it. Land on goodput and expired workflows.
-- The yellow insight strip is subtle but important — it's the mechanism explanation. If asked "why doesn't amplification move much?" answer from that strip.
+**Don't:**
+- Don't dwell on amplification — land on goodput and expired workflows.
+- Don't skip the yellow strip — it's your answer to *"why didn't amplification move?"*
+- Optional demo: switch to `full_dashboard.html` if timing allows.
 
 ---
 
 ## Slide 18 · What this does NOT solve
 
-### What this slide is really about
-Earn credibility by disclaiming. If you claim your technique solves everything, no engineer in the room will trust you.
+**Job:** Earn trust by disclaiming. Naming the limits makes the win credible.
 
-### The concept, unpacked
-Five things this technique **cannot** fix:
-1. **Bad capacity planning** — if μ is too small, admission just makes you drop requests more gracefully.
-2. **Incorrect timeouts** — per-hop timeouts must be less than the workflow deadline.
-3. **Non-idempotent operations** — admission gates the retry, but the operation still has to be safe to repeat.
-4. **Missing overload signals** — the gate needs telemetry to consult.
-5. **Poorly scoped agent authority** — if the agent can invent new call graphs the gate never saw, all bets are off.
+**Remember one thing:** *This is a control-plane fix. It doesn't fix a broken data plane.*
 
-Frame it as: this is a **control-plane** fix. It doesn't compensate for a broken data plane.
+**Say (verbatim):**
+> "I don't believe this is a silver bullet. Five things it does NOT fix:
+>
+> Bad capacity planning. If your system was undersized, admission just makes you drop requests more gracefully.
+>
+> Wrong timeouts. If per-hop timeout is longer than the workflow deadline, the deadline is a lie.
+>
+> Non-idempotent operations. The gate lets you retry safely; the operation still has to BE safe to repeat.
+>
+> Missing telemetry. The gate needs an overload signal to consult.
+>
+> Poorly scoped agent authority. If your agent invents tools the gate never saw, all bets are off.
+>
+> Shared budget plus deadline is a **control-plane fix**. It does not compensate for a broken data plane.
+>
+> [Point at stack diagram.] Three layers. Data plane. Reliability primitives. Retry admission — this talk. You need all three. This talk adds the top layer. The other two are prerequisites. If you don't have them, fix them first."
 
-### What to say (natural)
-> "I don't believe this technique is a silver bullet, and I want to be explicit about what it doesn't fix.
->
-> It doesn't fix bad capacity planning. If μ is too small in the first place, all admission does is drop requests more gracefully. It doesn't fix incorrect timeouts — your per-hop timeouts have to be less than the workflow deadline, or the deadline is a lie. It doesn't fix non-idempotent operations — the gate lets you retry safely, but the operation still has to be safe to repeat.
->
-> It requires telemetry — the overload signal has to come from somewhere real. And it requires **scoped** agent authority — if the agent can invent new call graphs the gate never saw, none of this applies.
->
-> Shared budget plus deadline is a **control-plane fix**. It does not compensate for a broken data plane or a mis-designed workflow.
->
-> [Point at the stack diagram.] Here's where this talk sits in a healthy stack. Bottom layer: data plane — capacity, autoscaling, idempotency. Middle: reliability primitives — per-hop timeouts, circuit breakers, telemetry. Top layer: retry admission coordination. **You need all three.** This talk adds the top one — the others are prerequisites. If you don't have the bottom two, fix those first."
-
-### Watch-outs
-- Do NOT extemporize additional limitations here — you'll open Q&A doors you don't want opened. Stick to the five listed.
-- The stack diagram protects you from "but you didn't cover X" pushback — you've explicitly named X as a prerequisite.
+**Don't:**
+- Don't extemporize extra limitations. Stick to the five listed.
+- Don't apologize for the limits — they're evidence of intellectual honesty, not weakness.
+- Read the five items FAST. Slow down for the stack diagram.
 
 ---
 
 ## Slide 19 · Three takeaways + close
 
-### What this slide is really about
-The three sentences your audience will remember in a week. Everything else is fog.
+**Job:** Give them three sentences they'll still remember Monday morning.
 
-### The concept, unpacked
-1. **Retries are load, not free recovery.** — reframes retries from safety to cost.
-2. **Local retry limits do not bound workflow amplification.** — kills the "we already have retries capped" objection.
-3. **AI-agent tool calls must share the same retry budget and deadline as the services they invoke.** — the AI-specific point that makes this talk timely.
+**Remember one thing:** *Reliable autonomy requires bounded action.* (Six words. Land it clean.)
 
-Then the close: **"Reliable autonomy requires bounded action."** Six words. Says everything.
-
-### What to say (natural)
+**Say (verbatim, WITH pauses):**
 > "Three things to leave with.
 >
-> One. **Retries are load, not free recovery.** Every retry is new work against the system that just failed. Treat it that way.
+> [PAUSE.]
 >
-> [Pause.]
+> One. **Retries are load, not free recovery.** Every retry is new work against the system that just failed.
 >
-> Two. **Local retry limits do not bound workflow amplification.** Every layer can be bounded. The product across layers is not.
+> [PAUSE.]
 >
-> [Pause.]
+> Two. **Local retry limits do not bound workflow amplification.** Every layer can be bounded. The product across layers cannot.
+>
+> [PAUSE.]
 >
 > Three. **AI-agent tool calls must share the same retry budget and deadline as the services they invoke.** Otherwise your agent is just a very fast source of independent retry decisions.
 >
-> [Pause. Then land it.]
+> [PAUSE. Deep breath. Land it.]
 >
 > **Reliable autonomy requires bounded action.**
 >
-> [Pause. Then point at the four blue pills.] Twenty-two points of goodput. Forty-three percent less p99 latency. Ninety-five percent fewer expired workflows. One decorator per tool call. That's it.
+> [PAUSE. Point at the four blue pills.] 22 points goodput. 43 percent less latency. 95 percent fewer expired workflows. One decorator per tool call. That's it.
 >
-> [Then:] Anusha, over to you."
+> Anusha, over to you."
 
-### Watch-outs
-- Long pauses between the three takeaways. Silence is your friend here.
-- The final line — do not soften it, do not add a "thank you" until after. Land the sentence *first*.
-- The four blue pills are the tweetable recap. Read them out loud — audience takes photos of exactly this slide for their social feed.
-- The "one decorator per tool call" line is the money implementation-cost claim. Do NOT skip it.
+**Don't:**
+- Don't rush. The pauses ARE the delivery.
+- Don't say "thank you" before the final line lands. Sequence: takeaways → thesis → recap → handoff. No "thanks" until AFTER slide 20 is up.
+- Don't skip the four pills — that's your tweetable stat card. Audience is photographing this slide.
 
 ---
 
-## Slide 20 · Thank you (closing slide, displayed during Q&A)
+## Slide 20 · Thank you (Q&A backdrop)
 
-### What this slide is really about
-Nothing to *say*. This slide stays on screen while Anusha runs Q&A. Its job is to reinforce your brand + thesis + contact info for the audience taking photos.
+**Job:** Scenery. Nothing to say.
 
-### What to say (natural)
-Nothing verbal on this slide. Land the previous slide's takeaways and hand off to Anusha — the thank-you slide appears behind you as the Q&A begins.
+**Remember one thing:** *Silence.*
 
-### Watch-outs
-- Do NOT read the slide aloud ("thank you, my name is Sibasis..."). The previous slide already did the human handoff. This slide is a **backdrop**, not content.
-- If your last takeaway lands with silence, resist the urge to fill it. The thank-you slide behind you is doing the work.
-- If someone asks about the credentials strip on this slide during Q&A, keep it under 10 seconds — you already established credibility on slide 2.
+**Say (verbatim):**
+> [Nothing. Anusha starts Q&A.]
+
+**Don't:**
+- Don't read it aloud. You already handed off on slide 19.
+- Don't fill the silence when the slide first appears.
+- If someone asks about the credentials strip in Q&A — answer under 10 seconds. Move on.
 
 ---
 
