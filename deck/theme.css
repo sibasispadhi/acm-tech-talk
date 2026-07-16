@@ -95,6 +95,516 @@ tbody tr:nth-child(even) { background: #fafbfc; }
   background: #fff8dc; border-left: 4px solid var(--wm-yellow);
   padding: 12px 18px; margin: 12px 0; border-radius: 3px; font-size: 21px;
 }
+
+/* three-card state strip used on "The claim" (and reusable elsewhere) */
+.state-strip {
+  display: flex; gap: 18px; margin: 22px 0 0;
+  justify-content: space-between;
+}
+.state-card {
+  flex: 1; padding: 14px 18px; border-radius: 8px;
+  border-left: 5px solid var(--muted);
+  background: var(--panel);
+}
+.state-card .state-label {
+  font-size: 14px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px;
+}
+.state-card .state-body {
+  font-size: 19px; font-weight: 600; color: var(--ink); margin-bottom: 4px;
+}
+.state-card .state-outcome {
+  font-size: 15px; color: var(--muted); font-style: italic;
+}
+.state-ok   { border-left-color: var(--green);  background: #eaf4ea; }
+.state-warn { border-left-color: var(--wm-yellow); background: #fff8dc; }
+.state-bad  { border-left-color: var(--red);    background: #fbeaea; }
+.state-ok   .state-label { color: var(--green); }
+.state-warn .state-label { color: #8a6d00; }
+.state-bad  .state-label { color: var(--red); }
+
+/* two-panel cadence comparison used on "Why this matters now" */
+.cadence-strip {
+  display: flex; gap: 24px; margin: 22px 0 0;
+}
+.cadence-card {
+  flex: 1; padding: 16px 20px; border-radius: 8px;
+  border-left: 5px solid var(--muted);
+  background: var(--panel);
+}
+.cadence-card .cadence-label {
+  font-size: 14px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px;
+}
+.cadence-card .cadence-time {
+  font-size: 22px; font-weight: 700; color: var(--ink); margin-bottom: 8px;
+}
+.cadence-card .cadence-flow {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 14px; color: var(--ink); margin-bottom: 8px;
+  background: white; padding: 6px 10px; border-radius: 4px;
+  border: 1px solid #e0e0e0;
+}
+.cadence-card .cadence-count {
+  font-size: 15px; color: var(--muted); font-style: italic;
+}
+.cadence-human { border-left-color: var(--muted); background: #f4f6f8; }
+.cadence-agent { border-left-color: var(--acm-blue); background: #eaf1fb; }
+.cadence-human .cadence-label { color: var(--muted); }
+.cadence-agent .cadence-label { color: var(--acm-blue); }
+
+/* horizontal flow diagram (financial approval example, generic reuse) */
+.flow-diagram {
+  display: flex; align-items: center; justify-content: center;
+  gap: 10px; margin: 18px 0 22px;
+}
+.flow-node {
+  flex: 0 0 auto; min-width: 170px;
+  padding: 14px 18px; border-radius: 10px;
+  text-align: center; background: var(--panel);
+  border: 2px solid var(--muted);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+}
+.flow-node-title {
+  font-size: 18px; font-weight: 700; color: var(--ink);
+  line-height: 1.2;
+}
+.flow-node-sub {
+  font-size: 13px; color: var(--muted); font-style: italic;
+  margin-top: 4px;
+}
+.flow-arrow {
+  font-size: 28px; color: var(--muted); font-weight: 400;
+  line-height: 1;
+}
+.flow-node-user      { border-color: var(--muted);   background: #f4f6f8; }
+.flow-node-agent     { border-color: var(--acm-blue); background: #eaf1fb; }
+.flow-node-agent     .flow-node-title { color: var(--acm-blue); }
+.flow-node-bottleneck { border-color: var(--red);    background: #fbeaea; }
+.flow-node-bottleneck .flow-node-title { color: var(--red); }
+.flow-node-bottleneck .flow-node-sub   { color: var(--red); font-weight: 600; }
+.flow-node-store     { border-color: var(--green);  background: #eaf4ea; }
+.flow-node-store     .flow-node-title { color: var(--green); }
+
+/* compact positive-feedback loop diagram ("How retry storms form") */
+.loop-diagram {
+  display: flex; align-items: center; justify-content: center;
+  gap: 12px; margin: 18px 0 0;
+}
+.loop-node {
+  padding: 10px 16px; border-radius: 999px;
+  font-size: 17px; font-weight: 600;
+  background: var(--panel); border: 2px solid var(--muted);
+  color: var(--ink);
+}
+.loop-arrow {
+  font-size: 22px; color: var(--muted);
+}
+.loop-node-fail   { border-color: var(--red);    background: #fbeaea; color: var(--red); }
+.loop-node-retry  { border-color: var(--acm-blue); background: #eaf1fb; color: var(--acm-blue); }
+.loop-node-load   { border-color: var(--wm-yellow); background: #fff8dc; color: #8a6d00; }
+.loop-node-fail2  { border-color: var(--red);    background: #fbeaea; color: var(--red); }
+.loop-return {
+  margin-left: 12px; padding: 6px 12px; border-radius: 6px;
+  font-size: 14px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.06em; color: white; background: var(--red);
+}
+
+/* local-vs-global contrast strip ("Every layer thinks it is safe") */
+.contrast-strip {
+  display: flex; align-items: stretch; justify-content: center;
+  gap: 20px; margin: 10px 0 0;
+}
+.contrast-card {
+  flex: 1; padding: 10px 16px; border-radius: 8px;
+  border: 2px solid var(--muted); background: var(--panel);
+  display: flex; flex-direction: column;
+}
+.contrast-card .contrast-label {
+  font-size: 12px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--muted); margin-bottom: 4px;
+}
+.contrast-card .contrast-rows {
+  font-size: 14px; line-height: 1.5; flex: 1;
+}
+.contrast-card .contrast-rows div { margin: 1px 0; }
+.contrast-card .tick { color: var(--green); font-weight: 700; margin-right: 6px; }
+.contrast-card .cross { color: var(--red);   font-weight: 700; margin-right: 6px; }
+.contrast-card .contrast-big {
+  font-size: 52px; font-weight: 800; line-height: 1;
+  text-align: center; margin: 2px 0 0;
+}
+.contrast-card .contrast-big-sub {
+  font-size: 12px; text-align: center; color: var(--muted); font-style: italic;
+  margin-bottom: 4px;
+}
+.contrast-card .contrast-verdict {
+  font-size: 13px; font-weight: 700; text-align: center;
+  padding: 4px 8px; border-radius: 4px; margin-top: auto;
+}
+.contrast-safe   { border-color: var(--green); background: #eaf4ea; }
+.contrast-safe   .contrast-label   { color: var(--green); }
+.contrast-safe   .contrast-verdict { background: var(--green); color: white; }
+.contrast-unsafe { border-color: var(--red);   background: #fbeaea; }
+.contrast-unsafe .contrast-label   { color: var(--red); }
+.contrast-unsafe .contrast-big     { color: var(--red); }
+.contrast-unsafe .contrast-verdict { background: var(--red); color: white; }
+.contrast-vs {
+  align-self: center; font-size: 22px; font-weight: 700;
+  color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em;
+}
+
+/* visibility grid ("Nobody sees the whole workflow") */
+.visibility-grid {
+  display: flex; flex-direction: column; gap: 6px;
+  margin: 14px 0; padding: 12px 14px;
+  background: var(--panel); border-radius: 8px;
+}
+.vg-row {
+  display: grid; grid-template-columns: 130px repeat(4, 1fr);
+  gap: 8px; align-items: center;
+}
+.vg-label {
+  font-size: 14px; font-weight: 600; color: var(--muted);
+  text-align: right; padding-right: 6px;
+}
+.vg-node {
+  padding: 6px 10px; border-radius: 6px;
+  text-align: center; font-size: 14px; font-weight: 600;
+  border: 1.5px solid transparent;
+}
+.vg-header .vg-label { color: var(--acm-blue); font-weight: 700; }
+.vg-header .vg-node,
+.vg-header .vg-node.on {
+  background: var(--acm-blue); color: white;
+  border-color: var(--acm-blue);
+}
+.vg-node.self {
+  background: white; color: var(--acm-blue);
+  border-color: var(--acm-blue); font-weight: 700;
+}
+.vg-node.on {
+  background: #eaf1fb; color: var(--acm-blue);
+  border-color: #cddffb;
+}
+.vg-node.off {
+  background: transparent; color: #cccccc;
+  border-color: #eeeeee;
+}
+
+/* contribution slide (end-to-end retry admission) two-column layout */
+.contrib-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 20px; margin: 12px 0;
+  align-items: start;
+}
+.contrib-code pre { margin: 0; font-size: 15px; padding: 12px 14px; }
+
+.contrib-journey {
+  padding: 12px 14px; background: var(--panel);
+  border-radius: 8px; border-left: 4px solid var(--acm-blue);
+}
+.cj-title {
+  font-size: 14px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--acm-blue); margin-bottom: 8px;
+}
+.cj-hop {
+  display: grid; grid-template-columns: 1.1fr 1fr 90px;
+  gap: 8px; align-items: center;
+  padding: 6px 0; border-bottom: 1px dashed #d5dbe2;
+  font-size: 14px;
+}
+.cj-hop:last-of-type { border-bottom: 0; }
+.cj-hop-layer { font-weight: 700; color: var(--ink); }
+.cj-hop-action { color: var(--muted); font-style: italic; font-size: 13px; }
+.cj-hop-budget {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  text-align: right; color: var(--acm-blue); font-size: 14px;
+}
+.cj-hop-budget b { color: var(--red); }
+.cj-note {
+  margin-top: 8px; font-size: 13px; color: var(--muted);
+  font-style: italic; text-align: center;
+}
+
+/* HTTP wire snippet used under the contribution slide */
+.wire-strip {
+  margin: 12px 0 0; padding: 10px 14px;
+  background: #0e1116; border-radius: 8px;
+}
+.wire-label {
+  font-size: 12px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.08em; color: #79c0ff; margin-bottom: 6px;
+}
+.wire-body {
+  margin: 0; background: transparent; color: #e6edf3;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 15px; line-height: 1.4; padding: 0;
+}
+.wire-note { color: #7d8590; font-style: italic; }
+
+/* four-outcome strip used on "Admission rule" slide */
+.outcome-strip {
+  display: flex; gap: 12px; margin: 14px 0 0;
+}
+.outcome-card {
+  flex: 1; padding: 10px 12px; border-radius: 8px;
+  border-left: 5px solid var(--muted); background: var(--panel);
+}
+.outcome-card .outcome-label {
+  font-size: 16px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.04em; margin-bottom: 4px;
+}
+.outcome-card .outcome-when {
+  font-size: 12px; color: var(--muted); font-style: italic;
+  margin-bottom: 4px;
+}
+.outcome-card .outcome-what {
+  font-size: 13px; color: var(--ink); line-height: 1.4;
+}
+.outcome-retry    { border-left-color: var(--green);    background: #eaf4ea; }
+.outcome-retry    .outcome-label { color: var(--green); }
+.outcome-degrade  { border-left-color: var(--wm-yellow); background: #fff8dc; }
+.outcome-degrade  .outcome-label { color: #8a6d00; }
+.outcome-failfast { border-left-color: #d97706;         background: #fef3e6; }
+.outcome-failfast .outcome-label { color: #d97706; }
+.outcome-escalate { border-left-color: var(--red);      background: #fbeaea; }
+.outcome-escalate .outcome-label { color: var(--red); }
+
+/* "agent proposes / policy admits" three-actor diagram */
+.propose-admit {
+  display: flex; align-items: stretch; justify-content: center;
+  gap: 8px; margin: 10px 0 14px;
+}
+.pa-node {
+  flex: 1; padding: 12px 14px; border-radius: 10px;
+  background: var(--panel); border: 2px solid var(--muted);
+  text-align: center;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.pa-node-title { font-size: 18px; font-weight: 800; line-height: 1.15; }
+.pa-node-sub   { font-size: 12px; color: var(--muted); font-style: italic; margin-top: 4px; line-height: 1.3; }
+.pa-agent   { border-color: var(--acm-blue); background: #eaf1fb; }
+.pa-agent   .pa-node-title { color: var(--acm-blue); }
+.pa-gate    { border-color: var(--wm-yellow); background: #fff8dc; border-width: 3px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+.pa-gate    .pa-node-title { color: #8a6d00; }
+.pa-service { border-color: var(--green); background: #eaf4ea; }
+.pa-service .pa-node-title { color: var(--green); }
+.pa-arrow {
+  flex: 0 0 90px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 4px;
+}
+.pa-arrow-top, .pa-arrow-bot {
+  font-size: 13px; color: var(--muted); font-weight: 600;
+}
+
+/* enforcement slide - code snippet and reuse note */
+.enforce-code {
+  margin: 12px 0 6px;
+}
+.enforce-code pre {
+  margin: 0; font-size: 15px; padding: 12px 16px;
+}
+.enforce-reuse {
+  font-size: 15px; color: var(--muted);
+  text-align: center; margin: 4px 0 0;
+  padding: 8px 14px; background: #f4f6f8;
+  border-radius: 6px;
+}
+.enforce-reuse b { color: var(--acm-blue); }
+
+/* experiment slide - setup panels + policy cards */
+.exp-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  margin: 8px 0 12px;
+}
+.exp-panel {
+  padding: 10px 14px; border-radius: 8px;
+  background: var(--panel); border-left: 4px solid var(--acm-blue);
+}
+.exp-panel-label {
+  font-size: 12px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--acm-blue); margin-bottom: 4px;
+}
+.exp-panel-body { font-size: 15px; line-height: 1.55; }
+.exp-panel-body code { font-size: 13px; }
+
+.policy-strip {
+  display: flex; gap: 14px; margin: 10px 0 14px;
+}
+.policy-card {
+  flex: 1; padding: 10px 14px; border-radius: 8px;
+  border-left: 5px solid var(--muted); background: var(--panel);
+}
+.policy-card .policy-name {
+  font-size: 16px; font-weight: 700; margin-bottom: 3px;
+}
+.policy-card .policy-desc {
+  font-size: 13px; color: var(--muted); font-style: italic;
+}
+.policy-independent { border-left-color: var(--red);     background: #fbeaea; }
+.policy-independent .policy-name { color: var(--red); }
+.policy-backoff     { border-left-color: #d97706;         background: #fef3e6; }
+.policy-backoff     .policy-name { color: #d97706; }
+.policy-shared      { border-left-color: var(--green);    background: #eaf4ea; }
+.policy-shared      .policy-name { color: var(--green); }
+
+.exp-primer {
+  margin: 12px 0 0; padding: 12px 16px;
+  background: #fff8dc; border-left: 4px solid var(--wm-yellow);
+  border-radius: 6px;
+}
+.exp-primer-row {
+  display: grid; grid-template-columns: 150px 1fr;
+  gap: 12px; align-items: baseline; margin: 3px 0;
+  font-size: 15px;
+}
+.exp-primer-label {
+  font-weight: 700; color: var(--acm-blue); text-align: right;
+}
+.exp-primer-def { color: var(--ink); }
+.exp-primer-note {
+  margin-top: 8px; font-size: 14px; color: var(--muted);
+  font-style: italic; text-align: center;
+}
+
+/* chart takeaway pill (used under money charts) */
+.chart-takeaway {
+  margin: 8px auto 0; max-width: 900px;
+  padding: 6px 16px; border-radius: 8px;
+  background: #eaf4ea; border-left: 5px solid var(--green);
+  text-align: center;
+}
+.chart-takeaway-stat {
+  font-size: 20px; font-weight: 800; color: var(--green);
+  margin-bottom: 2px;
+}
+.chart-takeaway-note {
+  font-size: 13px; color: var(--ink); line-height: 1.4;
+}
+
+/* hero stat row (used for pull-quote deltas under result tables) */
+.hero-stats {
+  display: flex; gap: 16px; margin: 16px 0 0;
+  justify-content: center;
+}
+.hero-stat {
+  flex: 1; max-width: 280px;
+  padding: 14px 16px; border-radius: 10px;
+  background: #eaf4ea; border-top: 4px solid var(--green);
+  text-align: center;
+}
+.hero-stat-delta {
+  font-size: 34px; font-weight: 900; color: var(--green);
+  line-height: 1.1;
+}
+.hero-stat-label {
+  font-size: 14px; font-weight: 700; color: var(--ink);
+  text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px;
+}
+.hero-stat-detail {
+  font-size: 13px; color: var(--muted); font-style: italic; margin-top: 4px;
+}
+
+/* subtle insight strip under result tables */
+.ops-insight {
+  margin: 14px 0 0; padding: 12px 16px;
+  background: #fff8dc; border-left: 4px solid var(--wm-yellow);
+  border-radius: 6px; font-size: 15px; line-height: 1.5;
+  max-width: 800px;
+}
+.ops-insight b { color: var(--acm-blue); }
+
+/* stack diagram (used on 'what this does NOT solve' slide) */
+.stack-diagram {
+  margin: 14px auto 0; max-width: 900px;
+  display: flex; flex-direction: column; gap: 6px;
+  align-items: stretch;
+}
+.stack-label {
+  font-size: 13px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--acm-blue); text-align: center;
+  margin-bottom: 2px;
+}
+.stack-layer {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 16px; border-radius: 6px; font-size: 14px;
+}
+.stack-name { font-weight: 700; }
+.stack-desc { color: var(--muted); font-style: italic; font-size: 13px; }
+.stack-outer { background: #eef2f6; border-left: 4px solid var(--muted); }
+.stack-mid   { background: #eaf1fb; border-left: 4px solid var(--acm-blue); margin: 0 20px; }
+.stack-mid   .stack-name { color: var(--acm-blue); }
+.stack-inner { background: #fff8dc; border-left: 4px solid var(--wm-yellow); margin: 0 40px; }
+.stack-inner .stack-name { color: #8a6d00; }
+.stack-note  { font-size: 13px; color: var(--muted); font-style: italic; text-align: center; margin-top: 4px; }
+
+/* final slide - recap stats + connect band */
+.final-recap {
+  display: flex; gap: 12px; margin: 16px 0 0;
+  justify-content: center; flex-wrap: wrap;
+}
+.final-recap-stat {
+  padding: 10px 20px; border-radius: 999px;
+  background: var(--acm-blue); color: white;
+  font-size: 17px; font-weight: 700;
+}
+.final-connect {
+  margin: 14px auto 0; max-width: 1000px;
+  padding: 12px 20px; text-align: center;
+  background: var(--panel); border-radius: 8px;
+  font-size: 15px; color: var(--ink); line-height: 1.6;
+}
+.final-connect b { color: var(--acm-blue); }
+
+/* thank-you closing slide */
+section.thank-you {
+  background: linear-gradient(135deg, var(--acm-blue) 0%, #002b7f 100%);
+  color: white;
+  padding: 0;
+}
+section.thank-you::before,
+section.thank-you::after,
+section.thank-you header,
+section.thank-you footer { display: none; }
+
+.thank-you-page {
+  height: 100%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 60px 80px; text-align: center;
+}
+.thank-you-hero {
+  font-size: 120px; font-weight: 900; line-height: 1;
+  letter-spacing: -0.02em; margin-bottom: 20px;
+}
+.thank-you-thesis {
+  font-size: 28px; font-weight: 500; font-style: italic;
+  color: var(--wm-yellow); margin-bottom: 60px;
+  letter-spacing: 0.01em;
+}
+.thank-you-signature {
+  margin-bottom: 50px;
+}
+.ty-name {
+  font-size: 34px; font-weight: 800; margin-bottom: 6px;
+}
+.ty-role {
+  font-size: 18px; color: #cfe0ff; margin-bottom: 4px;
+}
+.ty-credentials {
+  font-size: 15px; color: #b7cbf0; font-style: italic;
+}
+.thank-you-connect {
+  display: flex; gap: 30px; justify-content: center;
+  flex-wrap: wrap;
+}
+.ty-connect-item {
+  padding: 14px 22px; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-size: 14px; line-height: 1.5; min-width: 200px;
+}
+.ty-connect-item b { color: var(--wm-yellow); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; }
 .win  { color: var(--green); font-weight: 700; }
 .lose { color: var(--red);   font-weight: 700; }
 .center { text-align: center; }
@@ -140,40 +650,68 @@ section.title img {
   box-shadow: 0 4px 20px rgba(0,0,0,0.12);
 }
 
-/* ---- intro slide (opt-in via <!-- _class: intro -->) ------------------- */
-section.intro { padding-top: 90px; }
-section.intro h2 {
-  border: 0; padding: 0; font-size: 34px;
-  color: var(--acm-blue); margin: 0 0 4px;
-}
+/* ---- intro slide (opt-in via <!-- _class: intro -->) -------------------
+ * Two-column layout: left = headshot + name + badges + creds + contact,
+ * right = speaking collage image. Mirrors agent-cloud-optimizer intro.
+ */
+section.intro { padding-top: 70px; }
 section.intro .intro-grid {
-  display: flex; gap: 40px; align-items: center;
+  display: flex; gap: 40px; align-items: center; justify-content: center;
 }
-section.intro .intro-photo { flex: 0 0 240px; }
-section.intro .intro-photo img {
-  width: 240px; height: 240px; object-fit: cover;
+
+/* left column ------------------------------------------------------------- */
+section.intro .intro-left {
+  flex: 0 0 480px; text-align: center;
+}
+section.intro .intro-headshot {
+  width: 180px; height: 180px; object-fit: cover;
   border-radius: 50%;
   border: 4px solid var(--acm-blue);
-  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.18);
   max-height: none;
 }
-section.intro .intro-text { flex: 1; }
-section.intro .intro-text p { font-size: 20px; margin: 4px 0; }
-section.intro .intro-text ul { padding-left: 22px; margin: 12px 0; }
-section.intro .intro-text li { font-size: 19px; margin: 6px 0; }
+section.intro .intro-name {
+  font-size: 28px; font-weight: 700; color: var(--acm-blue);
+  margin: 12px 0 2px;
+}
+section.intro .intro-title {
+  font-size: 18px; color: var(--muted); margin-bottom: 12px;
+}
 section.intro .intro-badges {
-  margin: 10px 0 4px; display: flex; gap: 8px; flex-wrap: wrap;
+  display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;
+  margin: 6px 0 12px;
 }
 section.intro .badge {
-  background: var(--acm-blue); color: white;
-  padding: 4px 12px; border-radius: 14px;
-  font-size: 14px; font-weight: 600;
+  padding: 4px 10px; border-radius: 12px;
+  font-size: 12px; font-weight: 600; color: white;
+}
+section.intro .badge-forbes { background: #1a1a2e; }
+section.intro .badge-ieee   { background: #00629b; }
+section.intro .badge-acm    { background: #2a8703; }
+section.intro .intro-creds { text-align: left; margin: 10px 0; }
+section.intro .intro-creds p {
+  font-size: 14px; color: var(--ink); margin: 4px 0; line-height: 1.4;
 }
 section.intro .intro-contact {
-  margin-top: 16px; font-size: 18px; color: var(--muted);
+  margin-top: 12px; font-size: 15px; color: var(--muted);
   border-top: 1px solid #e0e0e0; padding-top: 10px;
 }
 section.intro .intro-contact b { color: var(--acm-blue); }
+
+/* right column ------------------------------------------------------------ */
+section.intro .intro-right {
+  flex: 1; text-align: center;
+}
+section.intro .intro-collage {
+  width: 100%; max-width: 540px; height: auto;
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+  max-height: 520px; object-fit: cover;
+}
+section.intro .intro-collage-caption {
+  font-size: 13px; color: var(--muted); margin-top: 10px;
+  font-style: italic;
+}
 
 /* ---- big-quote slide (opt-in via <!-- _class: quote -->) ---------------- */
 section.quote {
