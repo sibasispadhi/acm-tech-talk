@@ -16,6 +16,10 @@ deck/preview.*.png
 deck/slides.html
 deck/slides.pdf
 
+# Private speaker prep — never publish
+deck/rehearsal.md
+deck/talking_scripts.md
+
 # OS
 .DS_Store
 Thumbs.db
