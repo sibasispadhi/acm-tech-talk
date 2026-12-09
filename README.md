@@ -1,7 +1,7 @@
 # Preventing Retry Storms in AI-Assisted Microservices
 
 Companion repository for the [ACM TechTalk](https://learning.acm.org/techtalks) on
-**July 16, 2025** by Sibasis Padhi (Walmart Global Tech), moderated by Anusha Nerella.
+**July 16, 2026** by Sibasis Padhi (Walmart Global Tech), moderated by Anusha Nerella.
 
 > **Thesis:** One logical request should carry **one retry budget** and **one absolute deadline**
 > across services, infrastructure, and AI-agent tool calls.
