@@ -3,7 +3,7 @@ marp: true
 theme: acm
 paginate: true
 size: 16:9
-header: '![](assets/acm-techtalks.png) &nbsp;&nbsp;July 16, 2025'
+header: '![](assets/acm-techtalks.png) &nbsp;&nbsp;July 16, 2026'
 footer: 'Sibasis Padhi'
 ---
 
@@ -17,7 +17,7 @@ footer: 'Sibasis Padhi'
 ### End-to-end retry control for stable distributed systems
 
 <div class="who"><b>Sibasis Padhi</b> &nbsp;·&nbsp; Staff Software Engineer</div>
-<div class="meta">ACM TechTalks &nbsp;·&nbsp; July 16, 2025 &nbsp;·&nbsp; Moderated by Anusha Nerella</div>
+<div class="meta">ACM TechTalks &nbsp;·&nbsp; July 16, 2026 &nbsp;·&nbsp; Moderated by Anusha Nerella</div>
 
 <!--
 Speaker notes:
@@ -823,7 +823,7 @@ Timing: 90s + Q&A.
 
   <div class="thank-you-signature">
     <div class="ty-name">Sibasis Padhi</div>
-    <div class="ty-role">Distinguished Engineer &nbsp;·&nbsp; Walmart Global Tech</div>
+    <div class="ty-role">Staff Software Engineer</div>
     <div class="ty-credentials">Forbes Technology Council &nbsp;·&nbsp; IEEE Senior Member &nbsp;·&nbsp; ACM Speaker</div>
   </div>
 

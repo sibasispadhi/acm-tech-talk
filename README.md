@@ -129,7 +129,7 @@ MIT. See `LICENSE`.
 ## Talk
 
 - **Title:** Preventing Retry Storms in AI-Assisted Microservices
-- **Date:** Thursday, July 16, 2025, 12:00 PM ET / 16:00 UTC
+- **Date:** Thursday, July 16, 2026, 12:00 PM ET / 16:00 UTC
 - **Speaker:** Sibasis Padhi, Staff Software Engineer, Walmart Global Tech
 - **Moderator:** Anusha Nerella (ACM Practitioner Board)
 - **Register / recording:** [learning.acm.org](https://learning.acm.org/techtalks)
